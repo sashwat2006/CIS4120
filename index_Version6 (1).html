@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Decision Summary — Fits 390×844 (fixed header)</title>
+  <style>
+    /* Compact, non-scrolling 390x844 phone mock with header/notch fix */
+    :root{
+      --phone-w: 390px;
+      --phone-h: 844px;
+      --bg: #f4f6f8;
+      --navy: #123a63;
+      --card-bg: #ffffff;
+      --muted: #6b6b6b;
+      --accent-green: #3fa46a;
+      --shadow: 0 8px 18px rgba(20,30,45,0.06);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      --gap: 10px;
+      --radius: 12px;
+      --base-font: 13px;
+    }
+
+    /* Prevent outer page scrolling so everything stays inside the phone */
+    html,body{height:100%; margin:0; background:var(--bg); overflow:hidden; -webkit-font-smoothing:antialiased;}
+    .page { height:100vh; display:flex; align-items:center; justify-content:center; padding:14px; }
+
+    /* Phone fixed size */
+    .phone{
+      width: var(--phone-w);
+      height: var(--phone-h);
+      background: linear-gradient(#fff,#fbfdff);
+      border-radius: 34px;
+      box-shadow: 0 18px 36px rgba(10,20,30,0.12);
+      position: relative;
+      overflow: hidden; /* important: hide any overflow */
+      border: 1px solid rgba(10,20,30,0.05);
+      display:flex;
+      flex-direction:column;
+    }
+
+    /* Notch placed behind the header (lower z-index) */
+    .notch{
+      position:absolute;
+      left:50%;
+      transform:translateX(-50%);
+      top:8px;
+      width:160px;           /* slightly narrower notch */
+      height:30px;
+      background:linear-gradient(#0f3255,#153f69);
+      border-radius:10px;
+      z-index:1;             /* behind header now */
+      pointer-events:none;
+      opacity:0.98;
+    }
+
+    /* Header sits above the notch and has extra top padding to avoid overlap */
+    .header{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      height:62px;
+      padding:12px 14px 6px 14px; /* added top padding so text clears notch */
+      color:white;
+      background:linear-gradient(180deg,var(--navy), #153a5a);
+      border-bottom-left-radius:14px;
+      border-bottom-right-radius:14px;
+      flex:0 0 62px;
+      position:relative;
+      z-index:3;               /* above notch */
+    }
+    .header h1{ font-size:16px; font-weight:600; margin:0; color:#fff; letter-spacing:0.2px; }
+
+    /* content area: must NOT scroll; use flex layout to keep content fitted */
+    .content{
+      padding:12px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      /* critical: ensure the content area fits remaining space exactly */
+      height: calc(100% - 62px - 26px); /* header + bottom indicator area */
+      box-sizing:border-box;
+      overflow: hidden;
+    }
+
+    .question{ color:#2b2b2b; font-size:var(--base-font); margin:2px 2px 0 2px; }
+
+    .card{
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding:10px;
+      margin:0;
+      border: 1px solid rgba(18,58,99,0.03);
+    }
+
+    .card-top{ display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+    .card h2{ font-size:13px; color:#1f2b38; margin:0; }
+    .score{ color:#1f2b38; font-weight:700; font-size:13px; display:flex; gap:6px; align-items:center; }
+    .score .check{ background:#eaf6ee; color:#2b7a45; font-size:11px; padding:3px 6px; border-radius:6px; }
+
+    /* Gauge smaller */
+    .gauge-wrap{ display:flex; justify-content:center; padding:6px 0 2px; }
+    .gauge{ width:220px; height:68px; }
+
+    .needle{ transform: translate(110px,86px) rotate(11.5deg); transform-origin:0 0; }
+
+    /* Checklist compact */
+    .checklist{ list-style:none; padding:0; margin:6px 0 0 0; display:flex; flex-direction:column; gap:8px; }
+    .checklist li{ display:flex; gap:10px; align-items:flex-start; }
+    .icon{ flex:0 0 26px; display:flex; align-items:center; justify-content:center; }
+    .check-text strong{ font-size:13px; color:#16212a; line-height:1.05; }
+    .muted{ color:var(--muted); font-size:12px; }
+
+    /* Tradeoffs condensed */
+    .tradeoffs h3{ margin:0 0 6px 0; font-size:13px; color:#1f2b38; }
+    .trade-row{ display:flex; gap:8px; align-items:center; justify-content:space-between; }
+    .trade-card{ flex:1; display:flex; gap:8px; align-items:center; padding:8px; border-radius:10px; min-height:64px; box-sizing:border-box; }
+    .trade-left{ background:linear-gradient(180deg,#fff9f0,#fff7ea); border:1px solid rgba(217,163,68,0.1); }
+    .trade-right{ background:linear-gradient(180deg,#f3f9ff,#eef8ff); border:1px solid rgba(106,160,217,0.1); }
+    .trade-illustration{ width:40px; display:flex; align-items:center; justify-content:center; }
+    .trade-pill{ padding:6px 8px; background:#fff; border-radius:18px; font-size:12px; border:1px solid rgba(20,30,50,0.04); white-space:nowrap; }
+
+    .trade-warning{ margin-top:6px; display:flex; gap:8px; color:#8a6b00; font-size:12px; align-items:center; }
+
+    /* Risks compressed */
+    .risks .tag{ background:#f1f5f8; color:#2b3b4a; font-size:11px; padding:5px 8px; border-radius:8px; }
+    .risk-bar{ margin-top:8px; height:14px; border-radius:8px; position:relative; overflow:hidden; background:linear-gradient(90deg,#ffd36b 0%,#ffd36b 33%,#ff9a47 33%,#ff9a47 66%,#f06454 66%,#f06454 100%); border:1px solid rgba(10,10,10,0.04); }
+    .risk-pointer{ position:absolute; right:6px; top:-6px; font-size:16px; }
+
+    .risk-list{ list-style:none; margin:8px 0 0 0; padding:0; display:flex; flex-direction:column; gap:6px; }
+    .risk-list li{ display:flex; gap:8px; align-items:flex-start; color:#4b4b4b; font-size:12px; }
+
+    /* Confidence compact */
+    .confidence{ padding:10px; }
+    .confidence h3{ font-size:13px; margin:0 0 8px 0; color:#1f2b38; }
+    .confidence-row{ display:flex; justify-content:space-between; gap:8px; align-items:center; }
+    .hint{ display:flex; gap:8px; align-items:center; flex:1; }
+    .bulb{ width:40px; height:40px; border-radius:10px; background:linear-gradient(180deg,#123a63,#0f446b); display:flex; align-items:center; justify-content:center; color:#fff; }
+    .hint-text{ font-size:12px; color:#263238; }
+
+    .percent{ text-align:right; min-width:72px; }
+    .percent .big{ font-size:22px; font-weight:700; color:#1f2b38; }
+    .percent-bar{ height:8px; background:#eef7ec; border-radius:6px; margin-top:6px; overflow:hidden; }
+    .percent-bar .filled{ height:100%; background:linear-gradient(90deg,#7cd37b,#2f9c4a); }
+
+    /* CTA smaller */
+    .cta-wrap{ margin-top:6px; padding-bottom:6px; }
+    .cta{ width:100%; background:linear-gradient(180deg,var(--navy),#0f3354); color:white; border:none; padding:12px 12px; border-radius:10px; font-weight:700; font-size:14px; display:flex; gap:8px; align-items:center; justify-content:center; }
+
+    /* Home indicator */
+    .home-indicator{ position:absolute; bottom:8px; left:50%; transform:translateX(-50%); width:120px; height:6px; background:linear-gradient(90deg,#eaf1fb,#dfeffb); border-radius:999px; box-shadow:inset 0 1px rgba(255,255,255,0.6); }
+
+    *{ box-sizing:border-box; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="phone" role="img" aria-label="Decision Summary phone mock">
+      <div class="notch" aria-hidden="true"></div>
+
+      <header class="header">
+        <button class="back" aria-label="Back" style="background:transparent;border:none;padding:6px;color:rgba(255,255,255,0.95);">
+          <!-- small back arrow -->
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
+            <path d="M15 18l-6-6 6-6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <h1>Decision Summary</h1>
+      </header>
+
+      <main class="content">
+        <p class="question">Is this semester aligned with your goals?</p>
+
+        <!-- Goal Alignment card (compact) -->
+        <section class="card goal-card" aria-labelledby="goal-title">
+          <div class="card-top">
+            <h2 id="goal-title">Goal Alignment</h2>
+            <div class="score">7.5/10 <span class="check">✔</span></div>
+          </div>
+
+          <div class="gauge-wrap" aria-hidden="true">
+            <svg class="gauge" viewBox="0 0 200 100" preserveAspectRatio="xMidYMid meet">
+              <defs>
+                <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#e94f3b"/>
+                  <stop offset="45%" stop-color="#f5b53a"/>
+                  <stop offset="100%" stop-color="#58b368"/>
+                </linearGradient>
+              </defs>
+              <path d="M10 90 A90 90 0 0 1 190 90" fill="none" stroke="#eee" stroke-width="10" stroke-linecap="round" />
+              <path d="M12 88 A86 86 0 0 1 188 88" fill="none" stroke="url(#grad)" stroke-width="10" stroke-linecap="round"/>
+              <text x="30" y="85" font-size="8" fill="#7a7a7a">Low</text>
+              <text x="150" y="85" font-size="8" fill="#7a7a7a" text-anchor="end">Aligned</text>
+              <g transform="translate(100,90) rotate(-90)" class="needle" >
+                <line x1="0" y1="0" x2="0" y2="-60" stroke="#222" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="0" cy="0" r="6" fill="#222" stroke="white" stroke-width="1.6"/>
+              </g>
+            </svg>
+          </div>
+
+          <ul class="checklist">
+            <li>
+              <span class="icon" aria-hidden>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                  <rect width="18" height="18" x="3" y="3" rx="4" fill="#e9faf0" stroke="#3fa46a" stroke-width="1.4"/>
+                  <path d="M7 12l3 3 7-7" stroke="#257a49" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <div class="check-text"><strong>SWE recruiting readiness</strong><div class="muted">Taking CIS 1210 + STAT 4300</div></div>
+            </li>
+
+            <li>
+              <span class="icon" aria-hidden>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                  <rect width="18" height="18" x="3" y="3" rx="4" fill="#e9faf0" stroke="#3fa46a" stroke-width="1.4"/>
+                  <path d="M7 12l3 3 7-7" stroke="#257a49" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <div class="check-text"><strong>Data science skillset</strong><div class="muted">Taking CIS 5450</div></div>
+            </li>
+
+            <li>
+              <span class="icon" aria-hidden>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                  <rect width="18" height="18" x="3" y="3" rx="4" fill="#e9faf0" stroke="#3fa46a" stroke-width="1.4"/>
+                  <path d="M7 12l3 3 7-7" stroke="#257a49" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <div class="check-text"><strong>Balances workload long-term</strong><div class="muted">Completing priority requirements now</div></div>
+            </li>
+          </ul>
+        </section>
+
+        <!-- Tradeoffs -->
+        <section class="tradeoffs">
+          <h3>Your Key Tradeoffs</h3>
+          <div class="trade-row">
+            <div class="trade-card trade-left">
+              <div class="trade-illustration"><svg width="36" height="36" viewBox="0 0 24 24" aria-hidden><path d="M3 21l3-1 11-11 1-3-3 1L4 20z" fill="#fff6dc" stroke="#d8a24f"/><path d="M14 5l3 3" stroke="#7a5f3a" stroke-width="1.4" stroke-linecap="round"/></svg></div>
+              <div class="trade-text"><strong>Less writing load</strong><div class="muted small">Fewer essays &amp; reports</div></div>
+            </div>
+
+            <div class="trade-pill">= Traded <span style="font-weight:700">FOR</span></div>
+
+            <div class="trade-card trade-right">
+              <div class="trade-illustration"><svg width="36" height="36" viewBox="0 0 24 24" aria-hidden><rect x="2" y="4" width="20" height="12" rx="1.5" fill="#e9f4ff" stroke="#6aa0d9"/><rect x="5" y="7" width="14" height="6" fill="#fff" stroke="#bcd9f4"/></svg></div>
+              <div class="trade-text"><strong>Heavy coding focus</strong><div class="muted small">More programming assignments</div></div>
+            </div>
+          </div>
+
+          <div class="trade-warning"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden><path d="M12 2L2 20h20L12 2z" fill="#fff5cc" stroke="#d6a400"/><path d="M12 9v4" stroke="#d6a400" stroke-width="1.6" stroke-linecap="round" /><circle cx="12" cy="17" r="1" fill="#d6a400"/></svg><span>You may be stacking up a lot of coding assignments.</span></div>
+        </section>
+
+        <!-- Potential Risks -->
+        <section class="card risks">
+          <div class="card-top"><h2>Potential Risks</h2><div class="tag">Now</div></div>
+
+          <div class="risk-bar" aria-hidden>
+            <div class="risk-pointer" title="Current risk level">⚠️</div>
+          </div>
+
+          <ul class="risk-list">
+            <li><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden><path d="M12 2L2 20h20L12 2z" fill="#fff5cc" stroke="#d6a400"/><path d="M12 9v4" stroke="#d6a400" stroke-width="1.6" stroke-linecap="round" /><circle cx="12" cy="17" r="1" fill="#d6a400"/></svg><span>You have 2 midterms + 1 project during a very busy week</span></li>
+            <li><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden><path d="M12 2L2 20h20L12 2z" fill="#fff5cc" stroke="#d6a400"/><path d="M12 9v4" stroke="#d6a400" stroke-width="1.6" stroke-linecap="round" /><circle cx="12" cy="17" r="1" fill="#d6a400"/></svg><span>Weeks 6-8 are 2.7× heavier than average</span></li>
+          </ul>
+        </section>
+
+        <!-- Decision Confidence -->
+        <section class="card confidence">
+          <h3>Decision Confidence</h3>
+          <div class="confidence-row">
+            <div class="hint">
+              <div class="bulb"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden><path d="M9 21h6" stroke="#ffd66b" stroke-width="1.8" stroke-linecap="round"/><path d="M12 3a5 5 0 0 0-3 9v2h6v-2a5 5 0 0 0-3-9z" fill="#fff4cc" stroke="#ffd66b"/></svg></div>
+              <div class="hint-text">82% of students with similar goals create schedules like yours.</div>
+            </div>
+
+            <div class="percent">
+              <div class="big">82%</div>
+              <div class="percent-bar"><div class="filled" style="width:82%"></div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CTA -->
+        <div class="cta-wrap">
+          <button class="cta"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden><path d="M20 6L9 17l-5-5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>All Set • Return to Planner</button>
+        </div>
+      </main>
+
+      <div class="home-indicator" aria-hidden="true"></div>
+    </div>
+  </div>
+</body>
+</html>
